@@ -1,0 +1,66 @@
+{% extends 'projects/base.html' %}
+{% block content %}
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between">
+            <span class="badge bg-info text-dark mb-2">{{ topic.category.name }}</span>
+            <span class="fw-bold">Занято мест: {{ topic.approved_count }} из {{ topic.max_students }}</span>
+        </div>
+        <h3>{{ topic.title }}</h3>
+        <p class="text-muted">Преподаватель: {{ topic.teacher.get_full_name }} ({{ topic.teacher.profile.group_or_dept }})</p>
+        <hr>
+        <p>{{ topic.description|linebreaks }}</p>
+
+        {% if user == topic.teacher %}
+            <div class="mt-3">
+                <a href="{% url 'topic_edit' topic.pk %}" class="btn btn-warning btn-sm">Редактировать</a>
+                <a href="{% url 'topic_archive' topic.pk %}" class="btn btn-outline-danger btn-sm" onclick="return confirm('Перенести тему в архив?')">В архив</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if user.profile.role == 'student' %}
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h5>Подача заявки на тему</h5>
+            {% if existing_app %}
+                <div class="alert alert-info mb-0">
+                    Ваша заявка уже отправлена. Текущий статус: <strong>{{ existing_app.get_status_display }}</strong>.
+                </div>
+            {% elif topic.is_full %}
+                <div class="alert alert-danger mb-0">На эту тему уже набрано максимальное количество студентов.</div>
+            {% else %}
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn btn-success">Отправить заявку</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+{% endif %}
+
+{% if user == topic.teacher %}
+    <h4 class="mb-3">Поступившие заявки ({{ applications.count }})</h4>
+    <div class="list-group shadow-sm">
+        {% for app in applications %}
+        <div class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+                <h6 class="mb-1">{{ app.student.get_full_name }} ({{ app.student.profile.group_or_dept }})</h6>
+                <p class="mb-1 small text-muted">{{ app.motivation }}</p>
+                <span class="badge bg-secondary">{{ app.get_status_display }}</span>
+            </div>
+            {% if app.status == 'pending' %}
+            <div class="d-flex gap-2">
+                <a href="{% url 'handle_application' app.id 'approve' %}" class="btn btn-success btn-sm">Утвердить</a>
+                <a href="{% url 'handle_application' app.id 'reject' %}" class="btn btn-danger btn-sm">Отклонить</a>
+            </div>
+            {% endif %}
+        </div>
+        {% empty %}
+            <div class="list-group-item text-muted">Заявок пока нет.</div>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}
