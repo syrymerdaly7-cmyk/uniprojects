@@ -9,49 +9,53 @@
 
 ## Схема базы данных (ER-диаграмма)
 
+## Схема базы данных (ER-диаграмма)
+
 ```mermaid
 erDiagram
-    User ||--|| Profile : "имеет профиль (1:1)"
-    User ||--o{ Topic : "преподаватель создает (1:N)"
-    Category ||--o{ Topic : "направление (1:N)"
-    User ||--o{ Application : "студент подает (1:N)"
-    Topic ||--o{ Application : "тема получает (1:N)"
+    Admin ||--o{ Category : manages
+    Admin ||--o{ Topic : moderates
+    Teacher ||--o{ Topic : creates
+    Category ||--o{ Topic : contains
+    Student ||--o{ Application : submits
+    Topic ||--o{ Application : receives
 
-    User {
+    Admin {
         int id PK
-        string username "Логин (admin, teacher1, student1...)"
-        string first_name "Имя"
-        string last_name "Фамилия"
-        boolean is_staff "Доступ в админ-панель (Admin)"
+        string username
+        boolean is_superuser
     }
-    Profile {
+    Teacher {
         int id PK
-        int user_id FK
-        string role "Роль: student | teacher"
-        string group_or_dept "Группа студента / Кафедра"
+        string username
+        string full_name
+        string department
+    }
+    Student {
+        int id PK
+        string username
+        string full_name
+        string group
     }
     Category {
         int id PK
-        string name "Направление (Web, AI, Mobile)"
+        string name
     }
     Topic {
         int id PK
-        int category_id FK
-        int teacher_id FK
-        string title "Название темы"
-        text description "Описание и требования"
-        int max_students "Лимит студентов"
-        boolean is_archived "В архиве"
+        string title
+        text description
+        int max_students
+        boolean is_archived
     }
     Application {
         int id PK
-        int student_id FK
-        int topic_id FK
-        text motivation "Сопроводительное письмо"
-        string status "pending | approved | rejected | cancelled"
-        datetime created_at "Дата подачи"
+        text motivation
+        string status
+        datetime created_at
     }
 ```
+
 
 ---
 
