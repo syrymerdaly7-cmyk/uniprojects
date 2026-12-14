@@ -1,11 +1,10 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth import login
+from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db.models import Q
 from .models import Topic, Application, Category, Profile
-from .forms import RegisterForm, TopicForm, ApplicationForm
-
+from .forms import RegisterForm, TopicForm, ApplicationForm, ProfileUpdateForm
 
 def get_or_create_profile(user):
     profile, _ = Profile.objects.get_or_create(
@@ -13,7 +12,6 @@ def get_or_create_profile(user):
         defaults={'role': 'teacher', 'group_or_dept': 'Администрация'}
     )
     return profile
-
 
 def register_view(request):
     if request.method == 'POST':
@@ -26,7 +24,6 @@ def register_view(request):
     else:
         form = RegisterForm()
     return render(request, 'projects/register.html', {'form': form})
-
 
 @login_required
 def topic_list(request):
@@ -52,7 +49,6 @@ def topic_list(request):
         'selected_category': category_id,
         'only_free': only_free,
     })
-
 
 @login_required
 def topic_detail(request, pk):
@@ -93,7 +89,6 @@ def topic_detail(request, pk):
         'existing_app': existing_app,
     })
 
-
 @login_required
 def topic_create(request):
     profile = get_or_create_profile(request.user)
@@ -112,7 +107,6 @@ def topic_create(request):
     else:
         form = TopicForm()
     return render(request, 'projects/topic_form.html', {'form': form, 'title': 'Создать тему'})
-
 
 @login_required
 def topic_edit(request, pk):
@@ -135,7 +129,6 @@ def topic_edit(request, pk):
         form = TopicForm(instance=topic)
     return render(request, 'projects/topic_form.html', {'form': form, 'title': 'Редактировать тему'})
 
-
 @login_required
 def topic_archive(request, pk):
     topic = get_object_or_404(Topic, pk=pk)
@@ -146,7 +139,6 @@ def topic_archive(request, pk):
     topic.save()
     messages.info(request, 'Тема перенесена в архив (история заявок сохранена).')
     return redirect('topic_list')
-
 
 @login_required
 def handle_application(request, app_id, action):
@@ -172,7 +164,6 @@ def handle_application(request, app_id, action):
 
     return redirect('topic_detail', pk=app.topic.pk)
 
-
 @login_required
 def my_applications(request):
     profile = get_or_create_profile(request.user)
@@ -183,7 +174,6 @@ def my_applications(request):
         my_topics = Topic.objects.filter(teacher=request.user)
         return render(request, 'projects/my_applications.html', {'my_topics': my_topics})
 
-
 @login_required
 def cancel_application(request, app_id):
     app = get_object_or_404(Application, pk=app_id, student=request.user)
@@ -193,4 +183,27 @@ def cancel_application(request, app_id):
         messages.info(request, 'Заявка отозвана.')
     else:
         messages.error(request, 'Нельзя отозвать уже рассмотренную заявку.')
+    return redirect('my_applications')
+
+@login_required
+def edit_profile(request):
+    profile = get_or_create_profile(request.user)
+    if request.method == 'POST':
+        form = ProfileUpdateForm(request.POST, request.FILES, instance=profile)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Данные профиля успешно обновлены!')
+            return redirect('my_applications')
+    else:
+        form = ProfileUpdateForm(instance=profile)
+    return render(request, 'projects/edit_profile.html', {'form': form})
+
+@login_required
+def delete_account(request):
+    if request.method == 'POST':
+        user = request.user
+        logout(request)
+        user.delete()
+        messages.info(request, 'Ваш аккаунт был полностью удалён.')
+        return redirect('login')
     return redirect('my_applications')

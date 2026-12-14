@@ -16,4 +16,6 @@ urlpatterns = [
     path('application/<int:app_id>/<str:action>/', views.handle_application, name='handle_application'),
     path('application/<int:app_id>/cancel/', views.cancel_application, name='cancel_application'),
     path('my-cabinet/', views.my_applications, name='my_applications'),
+    path('profile/edit/', views.edit_profile, name='edit_profile'),
+    path('profile/delete/', views.delete_account, name='delete_account'),
 ]

@@ -27,11 +27,10 @@ class RegisterForm(UserCreationForm):
 class TopicForm(forms.ModelForm):
     class Meta:
         model = Topic
-        fields = ['title', 'category', 'image_url', 'description', 'max_students']
+        fields = ['title', 'category', 'description', 'max_students']
         widgets = {
             'title': forms.TextInput(attrs={'class': 'form-control'}),
             'category': forms.Select(attrs={'class': 'form-select'}),
-            'image_url': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://...'}),
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 6}),
             'max_students': forms.NumberInput(attrs={'class': 'form-control', 'min': 1}),
         }
