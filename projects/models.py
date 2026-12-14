@@ -2,7 +2,6 @@ from django.db import models
 from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator
 
-
 class Profile(models.Model):
     ROLE_CHOICES = (
         ('student', 'Студент'),
@@ -11,10 +10,10 @@ class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
     role = models.CharField(max_length=10, choices=ROLE_CHOICES, default='student', verbose_name='Роль')
     group_or_dept = models.CharField(max_length=100, verbose_name='Группа / Кафедра')
+    avatar = models.FileField(upload_to='avatars/', blank=True, null=True, verbose_name='Фото профиля')
 
     def __str__(self):
         return f"{self.user.get_full_name() or self.user.username} ({self.get_role_display()})"
-
 
 class Category(models.Model):
     name = models.CharField(max_length=100, unique=True, verbose_name='Направление')
@@ -26,10 +25,15 @@ class Category(models.Model):
     def __str__(self):
         return self.name
 
-
 class Topic(models.Model):
     title = models.CharField(max_length=255, verbose_name='Название темы')
-    description = models.TextField(verbose_name='Описание и требования')
+    description = models.TextField(verbose_name='Подробное описание, стек технологий и этапы')
+    image_url = models.URLField(
+        blank=True,
+        null=True,
+        verbose_name='Ссылка на обложку (необязательно)',
+        default='https://unsplash.com'
+    )
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name='topics', verbose_name='Направление')
     teacher = models.ForeignKey(User, on_delete=models.CASCADE, related_name='created_topics', verbose_name='Преподаватель')
     max_students = models.PositiveIntegerField(
@@ -56,7 +60,6 @@ class Topic(models.Model):
 
     def __str__(self):
         return self.title
-
 
 class Application(models.Model):
     STATUS_CHOICES = (
