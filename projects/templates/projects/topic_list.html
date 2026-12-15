@@ -28,21 +28,15 @@
     <div class="col-md-6 mb-3">
         <div class="card h-100 shadow-sm">
             {% if "Веб" in topic.category.name %}
-                <div style="height: 150px; background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 3.2rem; position: relative;">
-                    💻 <span style="position: absolute; bottom: 12px; right: 16px; font-size: 0.78rem; font-weight: 700; letter-spacing: 1px; background: rgba(0,0,0,0.25); padding: 4px 10px; border-radius: 6px;">WEB DEVELOPMENT</span>
-                </div>
+                <img src="/media/covers/web.jpg" alt="{{ topic.title }}" style="width: 100%; height: 170px; object-fit: cover;">
             {% elif "интеллект" in topic.category.name|lower or "ии" in topic.category.name|lower %}
-                <div style="height: 150px; background: linear-gradient(135deg, #4c1d95 0%, #8b5cf6 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 3.2rem; position: relative;">
-                    🤖 <span style="position: absolute; bottom: 12px; right: 16px; font-size: 0.78rem; font-weight: 700; letter-spacing: 1px; background: rgba(0,0,0,0.25); padding: 4px 10px; border-radius: 6px;">ARTIFICIAL INTELLIGENCE</span>
-                </div>
+                <img src="/media/covers/ai.jpg" alt="{{ topic.title }}" style="width: 100%; height: 170px; object-fit: cover;">
             {% elif "Мобиль" in topic.category.name %}
-                <div style="height: 150px; background: linear-gradient(135deg, #065f46 0%, #10b981 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 3.2rem; position: relative;">
-                    📱 <span style="position: absolute; bottom: 12px; right: 16px; font-size: 0.78rem; font-weight: 700; letter-spacing: 1px; background: rgba(0,0,0,0.25); padding: 4px 10px; border-radius: 6px;">MOBILE APPS</span>
-                </div>
+                <img src="/media/covers/mobile.jpg" alt="{{ topic.title }}" style="width: 100%; height: 170px; object-fit: cover;">
+            {% elif "Кибер" in topic.category.name %}
+                <img src="/media/covers/sec.jpg" alt="{{ topic.title }}" style="width: 100%; height: 170px; object-fit: cover;">
             {% else %}
-                <div style="height: 150px; background: linear-gradient(135deg, #1e293b 0%, #475569 100%); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 3.2rem;">
-                    🎓
-                </div>
+                <img src="/media/covers/data.jpg" alt="{{ topic.title }}" style="width: 100%; height: 170px; object-fit: cover;">
             {% endif %}
 
             <div class="card-body">
@@ -53,10 +47,10 @@
                     </span>
                 </div>
                 <h5 class="card-title">{{ topic.title }}</h5>
-                <p class="card-text text-muted">{{ topic.description|truncatewords:25 }}</p>
+                <p class="card-text text-muted">{{ topic.description|truncatewords:20 }}</p>
             </div>
             <div class="card-footer bg-white d-flex justify-content-between align-items-center">
-                <small class="text-muted">Руководитель: {{ topic.teacher.get_full_name|default:topic.teacher.username }}</small>
+                <small class="text-muted">{{ topic.teacher.get_full_name|default:topic.teacher.username }}</small>
                 <a href="{% url 'topic_detail' topic.pk %}" class="btn btn-sm btn-outline-primary">Подробнее</a>
             </div>
         </div>

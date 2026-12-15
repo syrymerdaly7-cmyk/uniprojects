@@ -8,8 +8,6 @@
 ---
 
 ## Схема базы данных (ER-диаграмма)
-
-
 ```mermaid
 erDiagram
     Admin ||--o{ Category : manages
